@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oromia Online Library | Secondary School</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand">📚 <span><b>Oromia Online Library</b><small>Secondary School · Read • Learn • Grow</small></span></div><div id="account"><button id="loginOpen">Login</button><button id="registerOpen" class="primary">Register</button></div></header>
+<nav><a href="#home">Home</a><a href="#library">Books</a><a href="#about">About</a><a href="#admin">Admin</a></nav>
+<section class="hero" id="home"><div><small>YOUR DIGITAL SCHOOL LIBRARY</small><h1>Read. Learn.<br><em>Grow.</em></h1><p>Discover school books, notes and learning resources for secondary school students.</p><a class="primary btn" href="#library">Explore Library ↓</a></div><div class="art">📖<br>🎓<br><span>Knowledge is power</span></div></section>
+<section id="library"><div class="heading"><div><small>DISCOVER & LEARN</small><h2>Library Books</h2></div><span id="count"></span></div><div class="tools"><input id="search" placeholder="Search book or subject…"><select id="subject"><option value="">All subjects</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option><option>English</option><option>Geography</option><option>History</option><option>Other</option></select><select id="grade"><option value="">All grades</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select></div><div id="books" class="grid"><p>Loading library…</p></div></section>
+<section id="about" class="about"><div><small>ABOUT US</small><h2>Your learning, all in one place.</h2><p>Oromia Online Library helps secondary school students find and access educational resources online.</p></div><div class="benefits"><h3>Why use our library?</h3><p>✓ Subject-based book collection</p><p>✓ Search and filter resources</p><p>✓ Secure student accounts</p><p>✓ Learn anytime, anywhere</p></div></section>
+<section id="admin"><h2>Library Administration</h2><p>Sign in with an administrator account to upload PDF books and manage resources.</p><button class="primary" id="adminOpen">Admin Sign In</button><div id="adminPanel"></div></section>
+<footer>© 2026 Oromia Online Library – Secondary School <span>Read • Learn • Grow</span></footer>
+<div id="modal" class="modal hidden"><div class="dialog"><button class="x" id="close">×</button><div id="modalBody"></div></div></div>
+<script type="module" src="app.js"></script></body></html>
