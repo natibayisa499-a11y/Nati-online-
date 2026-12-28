@@ -11,3 +11,179 @@
 <footer>© 2026 Oromia Online Library – Secondary School <span>Read • Learn • Grow</span></footer>
 <div id="modal" class="modal hidden"><div class="dialog"><button class="x" id="close">×</button><div id="modalBody"></div></div></div>
 <script type="module" src="app.js"></script></body></html>
+const ADMIN_USER = "admin";
+const ADMIN_PASS = "Library@123";
+
+let books = [];
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  const adminButton = document.getElementById("adminOpen");
+  const adminPanel = document.getElementById("adminPanel");
+  const bookForm = document.getElementById("bookForm");
+
+  if (adminButton) {
+    adminButton.addEventListener("click", function (e) {
+      e.preventDefault();
+      document.getElementById("adminModal").classList.remove("hidden");
+    });
+  }
+
+  window.adminLogin = function () {
+    const user = document.getElementById("adminUser").value;
+    const pass = document.getElementById("adminPass").value;
+
+    if (user === ADMIN_USER && pass === ADMIN_PASS) {
+      document.getElementById("adminModal").classList.add("hidden");
+      adminPanel.classList.remove("hidden");
+      window.scrollTo(0, adminPanel.offsetTop);
+      renderBooks();
+    } else {
+      document.getElementById("adminError").textContent =
+        "Username ykn password sirrii miti!";
+    }
+  };
+
+  window.closeModal = function (id) {
+    document.getElementById(id).classList.add("hidden");
+  };
+
+  window.openModal = function (id) {
+    document.getElementById(id).classList.remove("hidden");
+  };
+
+  window.showSection = function (id) {
+    ["home", "library", "about", "adminPanel"].forEach(function (section) {
+      const el = document.getElementById(section);
+      if (el) el.classList.add("hidden");
+    });
+
+    const target = document.getElementById(id);
+    if (target) target.classList.remove("hidden");
+
+    if (id === "library") renderBooks();
+  };
+
+  if (bookForm) {
+    bookForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const title = document.getElementById("bookTitle").value;
+      const subject = document.getElementById("bookSubject").value;
+      const grade = document.getElementById("bookGrade").value;
+      const desc = document.getElementById("bookDescription").value;
+      const file = document.getElementById("bookFile").files[0];
+
+      if (!title || !subject || !grade || !file) {
+        alert("Maaloo odeeffannoo hunda guuti!");
+        return;
+      }
+
+      if (file.type !== "application/pdf") {
+        alert("Faayilii PDF qofa filadhu!");
+        return;
+      }
+
+      if (file.size > 8 * 1024 * 1024) {
+        alert("PDF 8MB gadi ta'e filadhu!");
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = function () {
+        const book = {
+          id: Date.now(),
+          title: title,
+          subject: subject,
+          grade: grade,
+          desc: desc,
+          data: reader.result
+        };
+
+        books.push(book);
+
+        try {
+          localStorage.setItem("libraryBooks", JSON.stringify(books));
+        } catch (error) {
+          alert("Storage bilbila kee guuteera. PDF xiqqaa filadhu.");
+          books.pop();
+          return;
+        }
+
+        bookForm.reset();
+        renderBooks();
+
+        alert("Kitaabni milkaa'inaan dabalameera!");
+      };
+
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function loadBooks() {
+    try {
+      books = JSON.parse(localStorage.getItem("libraryBooks")) || [];
+    } catch (error) {
+      books = [];
+    }
+  }
+
+  window.renderBooks = function () {
+    const list = document.getElementById("bookList");
+    if (!list) return;
+
+    const search = document.getElementById("search");
+    const subject = document.getElementById("subject");
+    const grade = document.getElementById("grade");
+
+    const q = search ? search.value.toLowerCase() : "";
+    const s = subject ? subject.value : "";
+    const g = grade ? grade.value : "";
+
+    const filtered = books.filter(function (b) {
+      return (
+        b.title.toLowerCase().includes(q) &&
+        (!s || b.subject === s) &&
+        (!g || b.grade === g)
+      );
+    });
+
+    list.innerHTML = "";
+
+    filtered.forEach(function (book) {
+      const card = document.createElement("div");
+      card.className = "book";
+
+      const title = document.createElement("h3");
+      title.textContent = book.title;
+
+      const info = document.createElement("p");
+      info.textContent = book.subject + " - " + book.grade;
+
+      const desc = document.createElement("p");
+      desc.textContent = book.desc || "School learning resource";
+
+      const download = document.createElement("button");
+      download.textContent = "Download PDF";
+
+      download.onclick = function () {
+        const a = document.createElement("a");
+        a.href = book.data;
+        a.download = book.title + ".pdf";
+        a.click();
+      };
+
+      card.appendChild(title);
+      card.appendChild(info);
+      card.appendChild(desc);
+      card.appendChild(download);
+
+      list.appendChild(card);
+    });
+  };
+
+  loadBooks();
+  renderBooks();
+
+});
