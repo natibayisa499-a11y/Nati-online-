@@ -3,94 +3,150 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Oromia Online Library | Secondary School</title>
+<title>Oromia Online Library</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header>
-  <h1>📚 Oromia Online Library</h1>
-  <p>Secondary School | Read • Learn • Grow</p>
+<header class="top">
+  <div class="logo">📚 Oromia <span>Online Library</span></div>
+  <p>Secondary School • Read • Learn • Grow</p>
   <nav>
     <a href="#home">Home</a>
     <a href="#library">Books</a>
+    <a href="#subjects">Subjects</a>
     <a href="#about">About</a>
+    <a href="#contact">Contact</a>
     <a href="#admin">Admin</a>
   </nav>
 </header>
 
 <section id="home" class="hero">
-  <h2>Welcome to Oromia Online Library</h2>
-  <p>Your digital school library. Learn anytime, anywhere.</p>
-  <a class="btn" href="#library">Explore Books</a>
+  <div class="hero-text">
+    <span class="tag">DIGITAL SCHOOL LIBRARY</span>
+    <h1>Your Knowledge.<br>Your Future.</h1>
+    <p>Discover school books, explore subjects and learn anytime, anywhere.</p>
+    <a href="#library" class="btn">Explore Books →</a>
+  </div>
+  <div class="hero-icon">📚</div>
 </section>
 
-<section id="library" class="container">
-  <h2>📖 School Library</h2>
-  <p>Find books for Grade 9, 10, 11 and 12.</p>
+<section class="stats">
+  <div><h2>9–12</h2><p>School Grades</p></div>
+  <div><h2>📖</h2><p>Learning Resources</p></div>
+  <div><h2>🌍</h2><p>Learn Anywhere</p></div>
+</section>
 
-  <input id="search" placeholder="Search books...">
+<section id="subjects" class="section">
+  <div class="heading">
+    <p>EXPLORE</p>
+    <h2>Popular Subjects</h2>
+    <span>Choose your subject and start learning.</span>
+  </div>
 
-  <select id="grade">
-    <option value="">All Grades</option>
-    <option value="9">Grade 9</option>
-    <option value="10">Grade 10</option>
-    <option value="11">Grade 11</option>
-    <option value="12">Grade 12</option>
-  </select>
-
-  <select id="subject">
-    <option value="">All Subjects</option>
-    <option>Mathematics</option>
-    <option>Physics</option>
-    <option>Chemistry</option>
-    <option>Biology</option>
-    <option>English</option>
-    <option>Geography</option>
-    <option>History</option>
-    <option>ICT</option>
-    <option>Afan Oromo</option>
-  </select>
-
-  <div id="bookList" class="books">
-    <p>Loading books...</p>
+  <div class="subject-grid">
+    <button class="subject-card" data-subject="Mathematics">📐<h3>Mathematics</h3></button>
+    <button class="subject-card" data-subject="Physics">⚛️<h3>Physics</h3></button>
+    <button class="subject-card" data-subject="Chemistry">🧪<h3>Chemistry</h3></button>
+    <button class="subject-card" data-subject="Biology">🧬<h3>Biology</h3></button>
+    <button class="subject-card" data-subject="English">🔤<h3>English</h3></button>
+    <button class="subject-card" data-subject="Geography">🌍<h3>Geography</h3></button>
+    <button class="subject-card" data-subject="History">🏛️<h3>History</h3></button>
+    <button class="subject-card" data-subject="ICT">💻<h3>ICT</h3></button>
+    <button class="subject-card" data-subject="Afan Oromo">📝<h3>Afan Oromo</h3></button>
+    <button class="subject-card" data-subject="Economics">📊<h3>Economics</h3></button>
+    <button class="subject-card" data-subject="Civics">⚖️<h3>Civics</h3></button>
   </div>
 </section>
 
-<section id="about" class="container about">
-  <h2>About Our Library</h2>
-  <p>
-    Oromia Online Library is a digital learning platform
-    created to help secondary school students access
-    educational resources, textbooks and study materials.
-  </p>
-  <p>Read • Learn • Grow</p>
+<section id="library" class="section library">
+  <div class="heading">
+    <p>OUR COLLECTION</p>
+    <h2>📚 School Books</h2>
+    <span>Browse books by grade and subject.</span>
+  </div>
+
+  <input id="search" type="search" placeholder="🔍 Search by book title...">
+
+  <div class="filters">
+    <select id="grade">
+      <option value="">All Grades</option>
+      <option value="9">Grade 9</option>
+      <option value="10">Grade 10</option>
+      <option value="11">Grade 11</option>
+      <option value="12">Grade 12</option>
+    </select>
+
+    <select id="subject">
+      <option value="">All Subjects</option>
+      <option>Mathematics</option>
+      <option>Physics</option>
+      <option>Chemistry</option>
+      <option>Biology</option>
+      <option>English</option>
+      <option>Geography</option>
+      <option>History</option>
+      <option>ICT</option>
+      <option>Afan Oromo</option>
+      <option>Economics</option>
+      <option>Civics</option>
+    </select>
+  </div>
+
+  <div id="bookList" class="books"></div>
 </section>
 
-<section id="admin" class="container">
+<section id="about" class="section about">
+  <div class="heading">
+    <p>WHO WE ARE</p>
+    <h2>About Our Library</h2>
+  </div>
+
+  <p>
+    Oromia Online Library Secondary School is a digital
+    learning platform designed to help students find
+    educational resources and school books.
+  </p>
+  <p>
+    Our mission is to support students, encourage reading
+    and make learning resources easier to access.
+  </p>
+  <div class="about-box">
+    <div>🎯 <b>Our Mission</b><p>Support learning and education.</p></div>
+    <div>🌟 <b>Our Vision</b><p>Knowledge and opportunity for every learner.</p></div>
+  </div>
+</section>
+
+<section id="contact" class="section contact">
+  <div class="heading">
+    <p>GET IN TOUCH</p>
+    <h2>Contact Us</h2>
+  </div>
+  <p>Welcome to Oromia Online Library.</p>
+  <p>Read • Learn • Grow</p>
+  <p>📚 Educational Resources for Secondary School Students</p>
+</section>
+
+<section id="admin" class="section admin">
   <h2>🔐 Library Administration</h2>
-  <p>Administrator sign in to upload PDF books.</p>
+  <p>Administrator sign in to upload and manage PDF books.</p>
   <button id="adminOpen" class="btn">Admin Sign In</button>
 
   <div id="adminPanel" class="hidden">
     <h3>Upload a School Book</h3>
-
     <form id="bookForm">
       <label>Book Title</label>
-      <input id="bookTitle" required>
+      <input id="bookTitle" required placeholder="Enter book title">
 
       <label>Subject</label>
       <select id="bookSubject" required>
         <option value="">Choose Subject</option>
-        <option>Mathematics</option>
-        <option>Physics</option>
-        <option>Chemistry</option>
-        <option>Biology</option>
-        <option>English</option>
-        <option>Geography</option>
-        <option>History</option>
-        <option>ICT</option>
-        <option>Afan Oromo</option>
+        <option>Mathematics</option><option>Physics</option>
+        <option>Chemistry</option><option>Biology</option>
+        <option>English</option><option>Geography</option>
+        <option>History</option><option>ICT</option>
+        <option>Afan Oromo</option><option>Economics</option>
+        <option>Civics</option>
       </select>
 
       <label>Grade</label>
@@ -103,14 +159,13 @@
       </select>
 
       <label>Description</label>
-      <textarea id="bookDescription"></textarea>
+      <textarea id="bookDescription" placeholder="About this book"></textarea>
 
-      <label>Choose PDF Book</label>
+      <label>PDF Book</label>
       <input id="bookFile" type="file" accept="application/pdf" required>
 
-      <button type="submit" class="btn">Upload Book</button>
+      <button class="btn" type="submit">Upload Book</button>
     </form>
-
     <p id="uploadMessage"></p>
     <button id="logout" class="btn red">Logout</button>
   </div>
@@ -120,21 +175,20 @@
   <div class="dialog">
     <button id="close" class="close">✖</button>
     <h2>Admin Login</h2>
-
     <label>Username</label>
     <input id="adminUser" placeholder="Username">
-
     <label>Password</label>
     <input id="adminPass" type="password" placeholder="Password">
-
     <p id="adminError" class="error"></p>
     <button id="loginButton" class="btn">Login</button>
   </div>
 </div>
 
 <footer>
-  <p>© 2026 Oromia Online Library – Secondary School</p>
+  <h2>📚 Oromia Online Library</h2>
+  <p>Secondary School</p>
   <p>Read • Learn • Grow</p>
+  <p>© 2026 Oromia Online Library</p>
 </footer>
 
 <script src="app.js"></script>
