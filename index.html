@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Oromia Online Library</title>
+<title>Oromia Online Library Secondary School</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,6 +18,7 @@
     <a href="#subjects">Subjects</a>
     <a href="#about">About</a>
     <a href="#contact">Contact</a>
+    <a href="#user">User Login</a>
     <a href="#admin">Admin</a>
   </nav>
 </header>
@@ -111,6 +113,7 @@
     Our mission is to support students, encourage reading
     and make learning resources easier to access.
   </p>
+
   <div class="about-box">
     <div>🎯 <b>Our Mission</b><p>Support learning and education.</p></div>
     <div>🌟 <b>Our Vision</b><p>Knowledge and opportunity for every learner.</p></div>
@@ -127,6 +130,44 @@
   <p>📚 Educational Resources for Secondary School Students</p>
 </section>
 
+<!-- USER LOGIN AND SIGN UP -->
+<section id="user" class="section">
+  <div class="heading">
+    <p>STUDENT ACCESS</p>
+    <h2>👨‍🎓 Student Login</h2>
+    <span>Sign in or create an account to explore our library.</span>
+  </div>
+
+  <div class="user-box">
+    <h3>Welcome, Student!</h3>
+
+    <label>Username</label>
+    <input id="userName" type="text" placeholder="Enter your username">
+
+    <label>Password</label>
+    <input id="userPassword" type="password" placeholder="Enter your password">
+
+    <button id="userLogin" class="btn" type="button">User Login</button>
+
+    <p id="userMessage"></p>
+
+    <hr>
+
+    <h3>Create New Account</h3>
+
+    <label>New Username</label>
+    <input id="newUserName" type="text" placeholder="Create username">
+
+    <label>New Password</label>
+    <input id="newUserPassword" type="password" placeholder="Create password">
+
+    <button id="userSignUp" class="btn" type="button">Sign Up</button>
+
+    <p id="signUpMessage"></p>
+  </div>
+</section>
+
+<!-- ADMIN SECTION - UNCHANGED -->
 <section id="admin" class="section admin">
   <h2>🔐 Library Administration</h2>
   <p>Administrator sign in to upload and manage PDF books.</p>
@@ -166,11 +207,13 @@
 
       <button class="btn" type="submit">Upload Book</button>
     </form>
+
     <p id="uploadMessage"></p>
     <button id="logout" class="btn red">Logout</button>
   </div>
 </section>
 
+<!-- ADMIN LOGIN -->
 <div id="adminModal" class="modal hidden">
   <div class="dialog">
     <button id="close" class="close">✖</button>
