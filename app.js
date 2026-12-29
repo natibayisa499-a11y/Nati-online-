@@ -1,3 +1,4 @@
+
 const ADMIN_USER = "admin";
 const ADMIN_PASS = "Library@123";
 
@@ -63,7 +64,8 @@ function renderBooks() {
   );
 
   if (!filtered.length) {
-    list.innerHTML = "<p>No books found. Please check again later.</p>";
+    list.innerHTML =
+      "<p>No books found. Admin can upload books to the library.</p>";
     return;
   }
 
@@ -71,11 +73,26 @@ function renderBooks() {
     const card = document.createElement("div");
     card.className = "book";
 
+    const cover = document.createElement("div");
+    cover.className = "book-cover";
+
+    const icon = document.createElement("div");
+    icon.className = "book-icon";
+    icon.textContent = "📘";
+
     const title = document.createElement("h3");
     title.textContent = book.title;
 
-    const info = document.createElement("p");
-    info.textContent = book.subject + " | Grade " + book.grade;
+    cover.append(icon, title);
+
+    const info = document.createElement("div");
+    info.className = "book-info";
+
+    const subjectText = document.createElement("p");
+    subjectText.textContent = "📚 " + book.subject;
+
+    const gradeText = document.createElement("p");
+    gradeText.textContent = "🎓 Grade " + book.grade;
 
     const desc = document.createElement("p");
     desc.textContent = book.description || "School learning resource";
@@ -84,9 +101,10 @@ function renderBooks() {
     link.href = URL.createObjectURL(book.file);
     link.download = book.filename;
     link.target = "_blank";
-    link.textContent = "Open / Download PDF";
+    link.textContent = "📥 Read / Download PDF";
 
-    card.append(title, info, desc, link);
+    info.append(subjectText, gradeText, desc, link);
+    card.append(cover, info);
     list.appendChild(card);
   });
 }
@@ -109,7 +127,8 @@ $("loginButton").addEventListener("click", () => {
     $("adminError").textContent = "";
     $("admin").scrollIntoView();
   } else {
-    $("adminError").textContent = "Username ykn password sirrii miti!";
+    $("adminError").textContent =
+      "Username ykn password sirrii miti!";
   }
 });
 
@@ -141,17 +160,27 @@ $("bookForm").addEventListener("submit", async e => {
     books = await getBooks();
     renderBooks();
 
-    $("uploadMessage").textContent = "Book successfully uploaded!";
+    $("uploadMessage").textContent =
+      "Book uploaded successfully!";
+
     $("bookForm").reset();
   } catch (error) {
     $("uploadMessage").textContent =
-      "Upload hin milkoofne. PDF guddaa ta'uu danda'a.";
+      "Upload failed. Try a smaller PDF.";
   }
 });
 
 $("search").addEventListener("input", renderBooks);
 $("grade").addEventListener("change", renderBooks);
 $("subject").addEventListener("change", renderBooks);
+
+document.querySelectorAll(".subject-card").forEach(button => {
+  button.addEventListener("click", () => {
+    $("subject").value = button.dataset.subject;
+    $("library").scrollIntoView();
+    renderBooks();
+  });
+});
 
 (async function start() {
   try {
@@ -161,3 +190,4 @@ $("subject").addEventListener("change", renderBooks);
     $("bookList").textContent = "Library loading error.";
   }
 })();
+
