@@ -1,192 +1,335 @@
+
 const ADMIN_USER = "Nati";
-const ADMIN_PASS = "NB788476";
+const ADMIN_PASS = "CHANGE_YOUR_ADMIN_PASSWORD";
 
-let books = [];
-
-const $ = id => document.getElementById(id);
-
+// DATABASE FOR BOOKS
 const DB_NAME = "OromiaLibraryDB";
-const STORE = "books";
+const STORE_NAME = "books";
 
-function openDB() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
+let db;
 
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore(STORE, {
-        keyPath: "id",
-        autoIncrement: true
-      });
-    };
+// Open database
+const request = indexedDB.open(DB_NAME, 1);
 
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
+request.onupgradeneeded = function (event) {
+  db = event.target.result;
 
-async function getBooks() {
-  const db = await openDB();
-
-  return new Promise((resolve, reject) => {
-    const request = db.transaction(STORE, "readonly")
-      .objectStore(STORE).getAll();
-
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-async function saveBook(book) {
-  const db = await openDB();
-
-  return new Promise((resolve, reject) => {
-    const request = db.transaction(STORE, "readwrite")
-      .objectStore(STORE).add(book);
-
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function renderBooks() {
-  const list = $("bookList");
-  const search = $("search").value.toLowerCase();
-  const grade = $("grade").value;
-  const subject = $("subject").value;
-
-  list.innerHTML = "";
-
-  const filtered = books.filter(book =>
-    book.title.toLowerCase().includes(search) &&
-    (!grade || book.grade === grade) &&
-    (!subject || book.subject === subject)
-  );
-
-  if (!filtered.length) {
-    list.innerHTML =
-      "<p>No books found. Admin can upload books to the library.</p>";
-    return;
+  if (!db.objectStoreNames.contains(STORE_NAME)) {
+    db.createObjectStore(STORE_NAME, {
+      keyPath: "id",
+      autoIncrement: true
+    });
   }
+};
 
-  filtered.forEach(book => {
-    const card = document.createElement("div");
-    card.className = "book";
+request.onsuccess = function (event) {
+  db = event.target.result;
+  displayBooks();
+};
 
-    const cover = document.createElement("div");
-    cover.className = "book-cover";
+request.onerror = function () {
+  alert("Database error. Please reload the website.");
+};
 
-    const icon = document.createElement("div");
-    icon.className = "book-icon";
-    icon.textContent = "📘";
+// ADMIN ELEMENTS
+const adminOpen = document.getElementById("adminOpen");
+const adminModal = document.getElementById("adminModal");
+const closeModal = document.getElementById("close");
+const loginButton = document.getElementById("loginButton");
+const adminUser = document.getElementById("adminUser");
+const adminPass = document.getElementById("adminPass");
+const adminError = document.getElementById("adminError");
+const adminPanel = document.getElementById("adminPanel");
+const logout = document.getElementById("logout");
 
-    const title = document.createElement("h3");
-    title.textContent = book.title;
+// OPEN ADMIN LOGIN
+adminOpen.onclick = function () {
+  adminModal.classList.remove("hidden");
+};
 
-    cover.append(icon, title);
+// CLOSE ADMIN LOGIN
+closeModal.onclick = function () {
+  adminModal.classList.add("hidden");
+};
 
-    const info = document.createElement("div");
-    info.className = "book-info";
-
-    const subjectText = document.createElement("p");
-    subjectText.textContent = "📚 " + book.subject;
-
-    const gradeText = document.createElement("p");
-    gradeText.textContent = "🎓 Grade " + book.grade;
-
-    const desc = document.createElement("p");
-    desc.textContent = book.description || "School learning resource";
-
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(book.file);
-    link.download = book.filename;
-    link.target = "_blank";
-    link.textContent = "📥 Read / Download PDF";
-
-    info.append(subjectText, gradeText, desc, link);
-    card.append(cover, info);
-    list.appendChild(card);
-  });
-}
-
-$("adminOpen").addEventListener("click", () => {
-  $("adminModal").classList.remove("hidden");
-});
-
-$("close").addEventListener("click", () => {
-  $("adminModal").classList.add("hidden");
-});
-
-$("loginButton").addEventListener("click", () => {
-  const user = $("adminUser").value;
-  const pass = $("adminPass").value;
-
-  if (user === ADMIN_USER && pass === ADMIN_PASS) {
-    $("adminModal").classList.add("hidden");
-    $("adminPanel").classList.remove("hidden");
-    $("adminError").textContent = "";
-    $("admin").scrollIntoView();
+// ADMIN LOGIN
+loginButton.onclick = function () {
+  if (
+    adminUser.value === ADMIN_USER &&
+    adminPass.value === ADMIN_PASS
+  ) {
+    adminModal.classList.add("hidden");
+    adminPanel.classList.remove("hidden");
+    adminOpen.classList.add("hidden");
+    adminError.textContent = "";
+    alert("Admin login successful!");
   } else {
-    $("adminError").textContent =
-      "Username ykn password sirrii miti!";
+    adminError.textContent = "Incorrect username or password!";
   }
-});
+};
 
-$("logout").addEventListener("click", () => {
-  $("adminPanel").classList.add("hidden");
-});
+// ADMIN LOGOUT
+logout.onclick = function () {
+  adminPanel.classList.add("hidden");
+  adminOpen.classList.remove("hidden");
+  adminUser.value = "";
+  adminPass.value = "";
+};
 
-$("bookForm").addEventListener("submit", async e => {
-  e.preventDefault();
+// UPLOAD BOOK
+const bookForm = document.getElementById("bookForm");
 
-  const file = $("bookFile").files[0];
+bookForm.onsubmit = function (event) {
+  event.preventDefault();
+
+  const title = document.getElementById("bookTitle").value.trim();
+  const subject = document.getElementById("bookSubject").value;
+  const grade = document.getElementById("bookGrade").value;
+  const description =
+    document.getElementById("bookDescription").value.trim();
+  const file = document.getElementById("bookFile").files[0];
+  const uploadMessage = document.getElementById("uploadMessage");
 
   if (!file || file.type !== "application/pdf") {
-    $("uploadMessage").textContent = "PDF file qofa filadhu!";
+    uploadMessage.textContent = "Please select a PDF book.";
     return;
   }
 
   const book = {
-    title: $("bookTitle").value.trim(),
-    subject: $("bookSubject").value,
-    grade: $("bookGrade").value,
-    description: $("bookDescription").value.trim(),
-    filename: file.name,
-    file: file
+    title: title,
+    subject: subject,
+    grade: grade,
+    description: description,
+    file: file,
+    date: new Date().toLocaleDateString()
   };
 
-  try {
-    await saveBook(book);
-    books = await getBooks();
-    renderBooks();
+  const transaction = db.transaction(STORE_NAME, "readwrite");
+  const store = transaction.objectStore(STORE_NAME);
+  store.add(book);
 
-    $("uploadMessage").textContent =
-      "Book uploaded successfully!";
+  transaction.oncomplete = function () {
+    uploadMessage.textContent = "Book uploaded successfully!";
+    bookForm.reset();
+    displayBooks();
+  };
 
-    $("bookForm").reset();
-  } catch (error) {
-    $("uploadMessage").textContent =
-      "Upload failed. Try a smaller PDF.";
-  }
+  transaction.onerror = function () {
+    uploadMessage.textContent = "Upload failed. Try again.";
+  };
+};
+
+// DISPLAY BOOKS
+function displayBooks() {
+  if (!db) return;
+
+  const bookList = document.getElementById("bookList");
+
+  const search = document.getElementById("search");
+  const gradeFilter = document.getElementById("grade");
+  const subjectFilter = document.getElementById("subject");
+
+  const transaction = db.transaction(STORE_NAME, "readonly");
+  const store = transaction.objectStore(STORE_NAME);
+  const request = store.getAll();
+
+  request.onsuccess = function () {
+    const books = request.result;
+
+    const searchText = search.value.toLowerCase();
+    const selectedGrade = gradeFilter.value;
+    const selectedSubject = subjectFilter.value;
+
+    bookList.innerHTML = "";
+
+    const filteredBooks = books.filter(function (book) {
+      return (
+        book.title.toLowerCase().includes(searchText) &&
+        (!selectedGrade || book.grade === selectedGrade) &&
+        (!selectedSubject || book.subject === selectedSubject)
+      );
+    });
+
+    if (filteredBooks.length === 0) {
+      bookList.innerHTML =
+        "<p>No books found. Admin can upload PDF books.</p>";
+      return;
+    }
+
+    filteredBooks.forEach(function (book) {
+      const card = document.createElement("div");
+      card.className = "book";
+
+      const cover = document.createElement("div");
+      cover.className = "book-cover";
+      cover.textContent = "📚";
+
+      const info = document.createElement("div");
+      info.className = "book-info";
+
+      const title = document.createElement("h3");
+      title.textContent = book.title;
+
+      const subject = document.createElement("p");
+      subject.textContent = "Subject: " + book.subject;
+
+      const grade = document.createElement("p");
+      grade.textContent = "Grade: " + book.grade;
+
+      const description = document.createElement("p");
+      description.textContent = book.description || "School book";
+
+      const readButton = document.createElement("button");
+      readButton.className = "btn";
+      readButton.textContent = "Read PDF";
+
+      readButton.onclick = function () {
+        const fileURL = URL.createObjectURL(book.file);
+        window.open(fileURL, "_blank");
+      };
+
+      info.appendChild(title);
+      info.appendChild(subject);
+      info.appendChild(grade);
+      info.appendChild(description);
+      info.appendChild(readButton);
+
+      card.appendChild(cover);
+      card.appendChild(info);
+
+      bookList.appendChild(card);
+    });
+  };
+}
+
+// SEARCH AND FILTER
+document.getElementById("search").addEventListener(
+  "input",
+  displayBooks
+);
+
+document.getElementById("grade").addEventListener(
+  "change",
+  displayBooks
+);
+
+document.getElementById("subject").addEventListener(
+  "change",
+  displayBooks
+);
+
+// SUBJECT CARDS
+document.querySelectorAll(".subject-card").forEach(function (card) {
+  card.onclick = function () {
+    const subject = card.dataset.subject;
+
+    document.getElementById("subject").value = subject;
+
+    document.getElementById("library").scrollIntoView({
+      behavior: "smooth"
+    });
+
+    displayBooks();
+  };
 });
 
-$("search").addEventListener("input", renderBooks);
-$("grade").addEventListener("change", renderBooks);
-$("subject").addEventListener("change", renderBooks);
+// USER SIGN UP AND LOGIN
+const userLogin = document.getElementById("userLogin");
+const userSignUp = document.getElementById("userSignUp");
 
-document.querySelectorAll(".subject-card").forEach(button => {
-  button.addEventListener("click", () => {
-    $("subject").value = button.dataset.subject;
-    $("library").scrollIntoView();
-    renderBooks();
-  });
-});
+const userName = document.getElementById("userName");
+const userPassword = document.getElementById("userPassword");
 
-(async function start() {
-  try {
-    books = await getBooks();
-    renderBooks();
-  } catch (error) {
-    $("bookList").textContent = "Library loading error.";
+const newUserName = document.getElementById("newUserName");
+const newUserPassword = document.getElementById("newUserPassword");
+
+const userMessage = document.getElementById("userMessage");
+const signUpMessage = document.getElementById("signUpMessage");
+
+// USER ACCOUNT STORAGE
+function getUsers() {
+  return JSON.parse(localStorage.getItem("libraryUsers") || "{}");
+}
+
+// HASH PASSWORD
+async function hashPassword(password) {
+  const data = new TextEncoder().encode(password);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+
+  return Array.from(new Uint8Array(hash))
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+// USER SIGN UP
+userSignUp.onclick = async function () {
+  const username = newUserName.value.trim();
+  const password = newUserPassword.value;
+
+  if (username.length < 3 || password.length < 6) {
+    signUpMessage.textContent =
+      "Username must have 3 characters and password 6 characters.";
+    return;
   }
-})();
 
+  const users = getUsers();
+  const key = username.toLowerCase();
+
+  if (users[key]) {
+    signUpMessage.textContent =
+      "Username already exists. Choose another.";
+    return;
+  }
+
+  users[key] = {
+    username: username,
+    passwordHash: await hashPassword(password)
+  };
+
+  localStorage.setItem("libraryUsers", JSON.stringify(users));
+
+  signUpMessage.textContent =
+    "Account created successfully! You can now login.";
+
+  newUserName.value = "";
+  newUserPassword.value = "";
+};
+
+// USER LOGIN
+userLogin.onclick = async function () {
+  const username = userName.value.trim();
+  const password = userPassword.value;
+
+  const users = getUsers();
+  const user = users[username.toLowerCase()];
+
+  if (!user || user.passwordHash !== await hashPassword(password)) {
+    userMessage.textContent = "Incorrect username or password.";
+    return;
+  }
+
+  sessionStorage.setItem("libraryLoggedIn", user.username);
+
+  userMessage.textContent =
+    "Welcome " + user.username + "! Login successful.";
+
+  userName.value = "";
+  userPassword.value = "";
+
+  let userLogout = document.getElementById("userLogout");
+
+  if (!userLogout) {
+    userLogout = document.createElement("button");
+    userLogout.id = "userLogout";
+    userLogout.className = "btn red";
+    userLogout.textContent = "User Logout";
+
+    document.getElementById("user").appendChild(userLogout);
+  }
+
+  userLogout.onclick = function () {
+    sessionStorage.removeItem("libraryLoggedIn");
+    userMessage.textContent = "You have logged out.";
+    userLogout.remove();
+  };
+};
