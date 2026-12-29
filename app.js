@@ -1,6 +1,5 @@
-
-const ADMIN_USER = "admin";
-const ADMIN_PASS = "Library@123";
+const ADMIN_USER = "Nati";
+const ADMIN_PASS = "NB788476";
 
 let books = [];
 
